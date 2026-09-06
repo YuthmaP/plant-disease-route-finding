@@ -17,7 +17,7 @@ Blocked Road=  B -> D
 
 ========================================== */
 
-/* ======= 1. Location Names ======= */
+/* ===== 1. Location Names ===== */
 
 location(s, 'Farm Entrance').
 location(a, 'Nursery Area').
@@ -32,7 +32,7 @@ location(t, 'Destination').
 
 % 2️⃣ Farm roads + distances
 
-/* ======= 2. Road / Distance Facts ======= */
+/* ===== 2. Road / Distance Facts ===== */
 
 road(s, a, 2).
 road(s, c, 2).
@@ -59,13 +59,13 @@ road(h, t, 2).
 
 % 3️⃣ Blocked roads
 
-/* ======= 3. Blocked Road ======= */
+/* ===== 3. Blocked Road ===== */
 
 blocked(b, d).
 
 % 4️⃣ Valid movement
 
-/* ======= 4. Valid Movement ======= */
+/* ===== 4. Valid Movement ===== */
 
 move(X, Y, Cost) :-
     road(X, Y, Cost),
