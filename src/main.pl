@@ -1,10 +1,79 @@
 % 1️⃣ Location names
 
+/* ==================================================
+
+Start (S)= Farm Enterence
+A = Nursery Area
+B = Irrigation Zone
+C = Compost Area
+D = Main Field
+E = Research Lab
+F = Storage House
+G = Worker Quarters
+H = West Field
+T = Destination (High Priority Crop Zone)
+
+Blocked Road=  B -> D
+
+==================================================== */
+
+/* ======= 1. Location Names ======= */
+
+location(s, 'Farm Entrance').
+location(a, 'Nursery Area').
+location(b, 'Irrigation Zone').
+location(c, 'Compost Area').
+location(d, 'Main Field').
+location(e, 'Research Lab').
+location(f, 'Storage House').
+location(g, 'Worker Quarters').
+location(h, 'West Field').
+location(t, 'Destination').
+
 % 2️⃣ Farm roads + distances
+
+/* ======= 2. Road / Distance Facts ======= */
+
+road(s, a, 2).
+road(s, c, 2).
+
+road(a, b, 3).
+road(a, d, 2).
+
+road(c, d, 4).
+road(c, f, 2).
+
+road(b, e, 3).
+road(b, d, 4).
+
+road(d, e, 3).
+road(d, h, 2.5).
+
+road(e, t, 3).
+
+road(f, g, 2).
+
+road(g, h, 4).
+
+road(h, t, 2).
 
 % 3️⃣ Blocked roads
 
+/* ======= 3. Blocked Road ======= */
+
+blocked(b, d).
+
 % 4️⃣ Valid movement
+
+/* ======= 4. Valid Movement ======= */
+
+move(X, Y, Cost) :-
+    road(X, Y, Cost),
+    \+ blocked(X, Y).
+
+move(X, Y, Cost) :-
+    road(Y, X, Cost),
+    \+ blocked(Y, X).
 
 % 5️⃣ BFS
 
