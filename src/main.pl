@@ -79,6 +79,33 @@ move(X, Y, Cost) :-
 
 % 6️⃣ DFS
 
+dfs(Start, Goal, Path, Cost) :-
+    dfs_search(Start, Goal, [Start], Path, 0, Cost).
+
+dfs_search(Goal, Goal, Visited, Path, Cost, Cost) :-
+    reverse(Visited, Path).
+
+dfs_search(Current, Goal, Visited, Path, CostSoFar, TotalCost) :-
+    move(Current, Next, StepCost),
+    \+ member(Next, Visited),
+    NewCost is CostSoFar + StepCost,
+    dfs_search(
+        Next,
+        Goal,
+        [Next|Visited],
+        Path,
+        NewCost,
+        TotalCost
+    ).
+
+run_dfs(Start, Goal) :-
+    ( dfs(Start, Goal, Path, Cost) ->
+        format("DFS Path: ~w~n", [Path]),
+        format("Total Distance: ~w km~n", [Cost])
+    ;
+        format("No path found from ~w to ~w~n", [Start, Goal])
+    ).
+
 % 7️⃣ Path cost + steps
 
 % 8️⃣ A* + heuristic
