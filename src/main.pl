@@ -1,3 +1,7 @@
+% =========================================
+%      PLANT DISEASE DETECTION ROBOT
+% =========================================
+
 % 1️⃣ Location names
 
 /* ========================================
@@ -16,6 +20,8 @@ T = Destination (High Priority Crop Zone)
 Blocked Road=  B -> D
 
 ========================================== */
+
+:- dynamic(blocked/2).
 
 /* ===== 1. Location Names ===== */
 
@@ -57,15 +63,30 @@ road(g, h, 4).
 
 road(h, t, 2).
 
-% 3️⃣ Blocked roads
+% 3️⃣ Blocked road
 
 /* ===== 3. Blocked Road ===== */
 
 blocked(b, d).
 
-% 4️⃣ Valid movement
+/* ===== 4. Heuristic Values ===== */
 
-/* ===== 4. Valid Movement ===== */
+️% 4️⃣ Heuristic Values
+
+h(s, 7.0).
+h(a, 6.0).
+h(b, 5.0).
+h(c, 6.5).
+h(d, 4.0).
+h(e, 3.0).
+h(f, 6.0).
+h(g, 5.0).
+h(h, 2.0).
+h(t, 0.0).
+
+️% 5️⃣ Valid movement
+
+/* ===== 5. Valid Movement ===== */
 
 move(X, Y, Cost) :-
     road(X, Y, Cost),
@@ -75,9 +96,9 @@ move(X, Y, Cost) :-
     road(Y, X, Cost),
     \+ blocked(Y, X).
 
-% 5️⃣ BFS
+% 6️⃣ BFS
 
-% 6️⃣ DFS
+% 7️⃣ DFS
 
 dfs(Start, Goal, Path, Cost) :-
     dfs_search(Start, Goal, [Start], Path, 0, Cost).
@@ -106,10 +127,10 @@ run_dfs(Start, Goal) :-
         format("No path found from ~w to ~w~n", [Start, Goal])
     ).
 
-% 7️⃣ Path cost + steps
+% 8️⃣ Path cost + steps
 
-% 8️⃣ A* + heuristic
+% 9️⃣ A* + heuristic
 
-% 9️⃣ Display results
+% 🔟 Display results
 
-% 🔟 Compare BFS, DFS and A*
+% 1️⃣1️⃣ Compare BFS, DFS and A*
