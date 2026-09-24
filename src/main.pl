@@ -2,9 +2,8 @@
 %      PLANT DISEASE DETECTION ROBOT
 % =========================================
 
-% 1️⃣ Location names
-
 /* ========================================
+1️⃣ Location names
 
 Start (S)= Farm Enterence
 A = Nursery Area
