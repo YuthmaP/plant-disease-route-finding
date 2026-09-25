@@ -129,6 +129,43 @@ run_dfs(Start, Goal) :-
 % 8️⃣ Path cost + steps
 
 % 9️⃣ A* + heuristic
+/* ===== A* Search (Shortest Path in terms of distance) ===== */
+astar(Start, Goal, Path, Cost) :-
+    h(Start, H0),
+    astar_search(
+        [[H0, 0, [Start]]],
+        Goal,
+        RevPath,
+        Cost
+    ),
+    reverse(RevPath, Path).
+
+astar_search(
+    [[_, Cost, [Goal|Rest]]|_],
+    Goal,
+    [Goal|Rest],
+    Cost
+).
+
+astar_search(
+    [[F, G, [Current|Rest]]|Others],
+    Goal,
+    Path,
+    Cost) :-
+    findall(
+        [F2, G2, [Next, Current|Rest]],
+        (
+            move(Current, Next, StepCost),
+            \+ member(Next, [Current|Rest]),
+            G2 is G + StepCost,
+            h(Next, H),
+            F2 is G2 + H
+        ),
+        Children
+    ),
+    append(Others, Children, All),
+    sort(All, Sorted),
+    astar_search(Sorted, Goal, Path, Cost).
 
 % 🔟 Display results
 
