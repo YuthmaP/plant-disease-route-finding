@@ -142,6 +142,7 @@ astar(Start, Goal, Path, Cost) :-
     astar_search(
         [state(Start,[Start], 0, F)],
         Goal,
+        [],
         ReversePath,
         Cost
     ),
