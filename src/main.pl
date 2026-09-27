@@ -91,10 +91,10 @@ move(X, Y, C) :-
 /* ===== 6. BFS ===== */
 
 bfs(Start,Goal,Path) :-
-    bfs_queue([[Start]],Goal,ReversePath),
+    bfs_queue([[Start]],Goal,Path),
     reverse(ReversePath,Path).
 
-bfs_queue([[Goal|Rest]|_],Goal,[Goal|Rest]).
+bfs_queue([[Goal|Rest]|_],Goal,Path).
 
 bfs_queue([[Current|Rest]|Queue],Goal,Path) :-
     findall(
