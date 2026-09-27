@@ -3,8 +3,8 @@
 %      BFS, DFS & A*
 % =========================================
 
-/* ========================================
-1️⃣ Location names
+/* ======================================
+Location names
 
 Start (S)= Farm Enterence
 A = Nursery Area
@@ -19,7 +19,7 @@ T = Destination (High Priority Crop Zone)
 
 Blocked Road=  B -> D
 
-========================================== */
+========================================= */
 
 :- dynamic(blocked/2).
 
@@ -91,17 +91,20 @@ move(X, Y, C) :-
 /* ===== 6. BFS ===== */
 
 bfs(Start,Goal,Path) :-
-    bfs_queue([[Start]],Goal,Path),
-    reverse(ReversePath,Path).
+    bfs_queue([[Start]],Goal,Path).
 
-bfs_queue([[Goal|Rest]|_],Goal,Path).
+bfs_queue([[Goal|Rest]|_],Goal,Path) :-
+	reverse([Goal|Rest], Path).
 
 bfs_queue([[Current|Rest]|Queue],Goal,Path) :-
     findall(
         [Next,Current|Rest],
-        (move(Current,Next,_),
-        \+ member(Next,[Current|Rest])),
-        NewPaths
+        (
+		move(Current,Next,_),
+        	\+ member(Next, [Current|Rest])
+	),
+        
+	NewPaths
     ),
     append(Queue,NewPaths,NewQueue),
     bfs_queue(NewQueue,Goal,Path).
@@ -110,8 +113,7 @@ bfs_queue([[Current|Rest]|Queue],Goal,Path) :-
 /* ===== 7. DFS ===== */
 
 dfs(Start, Goal, Path) :-
-    dfs_search(Start, Goal, [Start], ReversePath).
-     reverse(ReversePath, Path).
+    dfs_search(Start, Goal, [Start], Path).
      
 dfs_search(Goal, Goal, _, [Goal]).
    
@@ -142,56 +144,65 @@ astar(Start, Goal, Path, Cost) :-
     astar_search(
         [state(Start,[Start], 0, F)],
         Goal,
-        [],
-        ReversePath,
+        Path,
         Cost
-    ),
-    reverse(ReversePath, Path).
+    ).
 
 astar_search(
-    [state(Goal, Path, G, _)|_],
+    [state(Goal, ReversePath, G, _)|_],
     Goal,
-    _,
     Path,
     G
-).
+) :-
+	reverse(ReversePath, Path).
 
 astar_search(
-    [state(Current, Path, G, _)|Open],
+    [state(Current, CurrentPath, G, _)|Open],
     Goal,
-    Closed,
     FinalPath,
     FinalCost
 ) :-
-
-    \+ member(Current, Closed),
     
     findall(
-        state(Next, [Next|Path], NewG, NewF),
+        state(Next, [Next|CurrentPath], NewG, NewF),
         (
             move(Current, Next, Distance),
-            \+ member(Next, Path),
+            \+ member(Next, CurrentPath),
             NewG is G + Distance,
             h(Next, H),
             NewF is NewG + H
         ),
         Children
     ),
+
     append(Open, Children, NewOpen),
+
     sort_open(NewOpen, SortedOpen),
-    astar_search(SortedOpen, 
-                 Goal, 
-                 [Current|Closed], 
+
+    astar_search(
+		 SortedOpen, 
+                 Goal,  
                  FinalPath, 
-                 FinalCost).
+                 FinalCost
+		).
 
     sort_open(Open, Sorted) :-
         predsort(compare_states, Open, Sorted).
 
-        compare_states(Order, 
-            state(_, _, _, F1), 
-            state(_, _, _, F2)) :-
-                compare(Order, F1, F2).
+        compare_states(
+	    Order, 
+            state(_, _, G1, F1), 
+            state(_, _, G2, F2)
+	) :-
+                compare(FOrder, F1, F2),
+		(
+			FOrder == (=)
+			->
+			compare(Order, G1, G2)
+			;
+			Order = FOrder
+		).
+		
 
 /* ===== 10. Display Path ===== */
 
@@ -214,9 +225,9 @@ display_result(Algorithm, Path) :-
     length(Path, Length),
     Steps is Length - 1,
     nl,
-    write('================================================='),
+    write('=================== '),
     write(Algorithm),
-    writeln('================================================='),
+    writeln(' ==================='),
     write('Path: '),
     display_path(Path),
     nl,
