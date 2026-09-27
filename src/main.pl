@@ -115,11 +115,9 @@ dfs(Start, Goal, Path) :-
      
 dfs_search(Goal, Goal, _, [Goal]).
    
-
-dfs_search(Current, Goal, Visited, [Goal|Rest]) :-
+dfs_search(Current, Goal, Visited, [Current|Rest]) :-
     move(Current, Next, _),
     \+ member(Next, Visited),
-    NewCost is CostSoFar + StepCost,
     dfs_search(
         Next,
         Goal,
@@ -193,11 +191,11 @@ astar_search(
 display_path([]).
 
 display_path([Node]) :- 
-    name(Node, Location),
+    location(Node, Location),
     write(Location).
 
 display_path([Node|Rest]) :-
-    name(Node, Location),
+    location(Node, Location),
     write(Location),
     write(' -> '),
     display_path(Rest).
@@ -228,7 +226,7 @@ run :-
 
     bfs(s, t, BFSPath),
     dfs(s, t, DFSPath),
-    aster(s, t, AStarPath, AStarCost),
+    astar(s, t, AStarPath, AStarCost),
 
     display_result('BFS', BFSPath),
     display_result('DFS', DFSPath),   
