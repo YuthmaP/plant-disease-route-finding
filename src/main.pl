@@ -1,5 +1,6 @@
 % =========================================
 %      PLANT DISEASE DETECTION ROBOT
+%      BFS, DFS & A*
 % =========================================
 
 /* ========================================
@@ -35,8 +36,6 @@ location(g, 'Worker Quarters').
 location(h, 'West Field').
 location(t, 'Destination').
 
-% 2️⃣ Farm roads + distances
-
 /* ===== 2. Road / Distance Facts ===== */
 
 road(s, a, 2).
@@ -62,15 +61,11 @@ road(g, h, 4).
 
 road(h, t, 2).
 
-% 3️⃣ Blocked road
-
 /* ===== 3. Blocked Road ===== */
 
 blocked(b, d).
 
 /* ===== 4. Heuristic Values ===== */
-
-️% 4️⃣ Heuristic Values
 
 h(s, 7.0).
 h(a, 6.0).
@@ -83,90 +78,171 @@ h(g, 5.0).
 h(h, 2.0).
 h(t, 0.0).
 
-️% 5️⃣ Valid movement
-
 /* ===== 5. Valid Movement ===== */
 
-move(X, Y, Cost) :-
-    road(X, Y, Cost),
+move(X, Y, C) :-
+    road(X, Y, C),
     \+ blocked(X, Y).
 
-move(X, Y, Cost) :-
-    road(Y, X, Cost),
+move(X, Y, C) :-
+    road(Y, X, C),
     \+ blocked(Y, X).
 
-% 6️⃣ BFS
+/* ===== 6. BFS ===== */
 
-% 7️⃣ DFS
+bfs(Start,Goal,Path) :-
+    bfs_queue([[Start]],Goal,ReversePath),
+    reverse(ReversePath,Path).
 
-dfs(Start, Goal, Path, Cost) :-
-    dfs_search(Start, Goal, [Start], Path, 0, Cost).
+bfs_queue([[Goal|Rest]|_],Goal,[Goal|Rest]).
 
-dfs_search(Goal, Goal, Visited, Path, Cost, Cost) :-
-    reverse(Visited, Path).
+bfs_queue([[Current|Rest]|Queue],Goal,Path) :-
+    findall(
+        [Next,Current|Rest],
+        (move(Current,Next,_),
+        \+ member(Next,[Current|Rest])),
+        NewPaths
+    ),
+    append(Queue,NewPaths,NewQueue),
+    bfs_queue(NewQueue,Goal,Path).
 
-dfs_search(Current, Goal, Visited, Path, CostSoFar, TotalCost) :-
-    move(Current, Next, StepCost),
+
+/* ===== 7. DFS ===== */
+
+dfs(Start, Goal, Path) :-
+    dfs_search(Start, Goal, [Start], ReversePath).
+     reverse(ReversePath, Path).
+     
+dfs_search(Goal, Goal, _, [Goal]).
+   
+
+dfs_search(Current, Goal, Visited, [Goal|Rest]) :-
+    move(Current, Next, _),
     \+ member(Next, Visited),
     NewCost is CostSoFar + StepCost,
     dfs_search(
         Next,
         Goal,
         [Next|Visited],
-        Path,
-        NewCost,
-        TotalCost
+        Rest
     ).
 
-run_dfs(Start, Goal) :-
-    ( dfs(Start, Goal, Path, Cost) ->
-        format("DFS Path: ~w~n", [Path]),
-        format("Total Distance: ~w km~n", [Cost])
-    ;
-        format("No path found from ~w to ~w~n", [Start, Goal])
-    ).
+/* ===== 8. Path Cost ===== */
 
-% 8️⃣ Path cost + steps
+path_cost([_], 0).
 
-% 9️⃣ A* + heuristic
-/* ===== A* Search (Shortest Path in terms of distance) ===== */
+path_cost([A,B|Rest], Cost) :-
+    move(A, B, Distance),
+    path_cost([B|Rest], Remaining),
+    Cost is Distance + Remaining.
+
+/* ===== 9. A* ===== */
+
 astar(Start, Goal, Path, Cost) :-
-    h(Start, H0),
+    h(Start, H),
+    F is H,
     astar_search(
-        [[H0, 0, [Start]]],
+        [state(Start,[Start], 0, F)],
         Goal,
-        RevPath,
+        ReversePath,
         Cost
     ),
-    reverse(RevPath, Path).
+    reverse(ReversePath, Path).
 
 astar_search(
-    [[_, Cost, [Goal|Rest]]|_],
+    [state(Goal, Path, G, _)|_],
     Goal,
-    [Goal|Rest],
-    Cost
+    _,
+    Path,
+    G
 ).
 
 astar_search(
-    [[F, G, [Current|Rest]]|Others],
+    [state(Current, Path, G, _)|Open],
     Goal,
-    Path,
-    Cost) :-
+    Closed,
+    FinalPath,
+    FinalCost
+) :-
+
+    \+ member(Current, Closed),
+    
     findall(
-        [F2, G2, [Next, Current|Rest]],
+        state(Next, [Next|Path], NewG, NewF),
         (
-            move(Current, Next, StepCost),
-            \+ member(Next, [Current|Rest]),
-            G2 is G + StepCost,
+            move(Current, Next, Distance),
+            \+ member(Next, Path),
+            NewG is G + Distance,
             h(Next, H),
-            F2 is G2 + H
+            NewF is NewG + H
         ),
         Children
     ),
-    append(Others, Children, All),
-    sort(All, Sorted),
-    astar_search(Sorted, Goal, Path, Cost).
+    append(Open, Children, NewOpen),
+    sort_open(NewOpen, SortedOpen),
+    astar_search(SortedOpen, Goal, [Current|Closed], FinalPath, FinalCost).
 
-% 🔟 Display results
+    sort_open(Open, Sorted) :-
+        predsort(compare_states, Open, Sorted).
 
-% 1️⃣1️⃣ Compare BFS, DFS and A*
+        compare_states(Order, state(_, _, _, F1), state(_, _, _, F2)) :-
+            compare(Order, F1, F2).
+
+/* ===== 10. Display Path ===== */
+
+display_path([]).
+
+display_path([Node]) :- 
+    name(Node, Location),
+    write(Location).
+
+display_path([Node|Rest]) :-
+    name(Node, Location),
+    write(Location),
+    write(' -> '),
+    display_path(Rest).
+
+/* ===== 11. Display results ===== */
+
+display_result(Algorithm, Path) :- 
+    path_cost(Path, Cost),
+    length(Path, Length),
+    Steps is Length - 1,
+    nl,
+    write('================================================='),
+    write(Algorithm),
+    writeln('================================================='),
+    write('Path: '),
+    display_path(Path),
+    nl,
+    write('Steps: '),
+    write(Steps),
+    nl,
+    write('Total Cost: '),
+    format('~2f km', [Cost]),
+    nl.
+
+ /* ===== 12. Run ===== */   
+
+run :- 
+
+    bfs(s, t, BFSPath),
+    dfs(s, t, DFSPath),
+    aster(s, t, AStarPath, AStarCost),
+
+    display_result('BFS', BFSPath),
+    display_result('DFS', DFSPath),   
+    display_result('A*', AStarPath),
+    nl,
+
+    writeln('================================================='),
+    writeln('          BEST & SAFE FINAL PATH                 '),
+    writeln('================================================='),
+    write('Path: '),
+    display_path(AStarPath),
+    nl,
+    write('Total Cost: '),
+    format('~2f km', [AStarCost]),
+    nl,
+    writeln('Blocked road B <-> D was avoided.'),
+    writeln('=================================================').
