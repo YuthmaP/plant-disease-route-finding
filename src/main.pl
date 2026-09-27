@@ -179,13 +179,19 @@ astar_search(
     ),
     append(Open, Children, NewOpen),
     sort_open(NewOpen, SortedOpen),
-    astar_search(SortedOpen, Goal, [Current|Closed], FinalPath, FinalCost).
+    astar_search(SortedOpen, 
+                 Goal, 
+                 [Current|Closed], 
+                 FinalPath, 
+                 FinalCost).
 
     sort_open(Open, Sorted) :-
         predsort(compare_states, Open, Sorted).
 
-        compare_states(Order, state(_, _, _, F1), state(_, _, _, F2)) :-
-            compare(Order, F1, F2).
+        compare_states(Order, 
+            state(_, _, _, F1), 
+            state(_, _, _, F2)) :-
+                compare(Order, F1, F2).
 
 /* ===== 10. Display Path ===== */
 
